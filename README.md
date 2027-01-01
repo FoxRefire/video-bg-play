@@ -1,4 +1,4 @@
-# Video Background Play Fix  ![logo](/icon.svg)
+# Video Background Play Fix  <img width=48px src=icon128.png>
 
 Firefox for Android can continue playing video even if you switch to another tab or app.
 However, sites can detect these user actions with the [Page Visibility API](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API) and the [Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API).
@@ -13,6 +13,8 @@ Add-on code: MIT.
 ## Technical detail
 
 The add-on injects a content script to replace the properties exposed, and stops events from propagating when applicable.
+
+The page script runs in the page's main world so it can patch timers and visibility properties on Chromium and Firefox. A separate isolated bridge talks to the extension background for storage and unthrottled timers.
 
 ### Page Visibility API
 

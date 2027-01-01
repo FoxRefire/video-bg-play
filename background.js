@@ -1,13 +1,27 @@
 'use strict';
 
-const CONTENT_SCRIPT_FILE = 'video-bg-play-content.js';
+if (typeof readCustomSites !== 'function' && typeof importScripts === 'function') {
+  importScripts('domains.js');
+}
+
+const BRIDGE_SCRIPT_FILE = 'video-bg-play-bridge.js';
+const PAGE_SCRIPT_FILE = 'video-bg-play-page.js';
 const registeredScripts = new Map();
 let fallbackInjectionEnabled = false;
 let syncChain = Promise.resolve();
+const timerPorts = new Set();
+let keepAliveTimer = 0;
+
+function consumeLastError() {
+  void chrome.runtime.lastError;
+}
 
 function storageGet(defaults) {
   return new Promise((resolve) => {
-    chrome.storage.local.get(defaults, resolve);
+    chrome.storage.local.get(defaults, (result) => {
+      consumeLastError();
+      resolve(result);
+    });
   });
 }
 
@@ -25,32 +39,61 @@ function queryTabs() {
   });
 }
 
-function executeContentScript(tabId) {
-  return new Promise((resolve) => {
-    chrome.tabs.executeScript(tabId, {
-      file: 'domains.js',
-      allFrames: true
-    }, () => {
-      void chrome.runtime.lastError;
-      chrome.tabs.executeScript(tabId, {
-        file: CONTENT_SCRIPT_FILE,
-        allFrames: true
-      }, () => {
-        void chrome.runtime.lastError;
-        resolve();
-      });
+function scriptingExecute(details) {
+  return new Promise((resolve, reject) => {
+    chrome.scripting.executeScript(details, (results) => {
+      if (chrome.runtime.lastError) {
+        reject(chrome.runtime.lastError);
+        return;
+      }
+      resolve(results);
     });
   });
 }
 
-function getContentScriptsApi() {
-  if (typeof browser !== 'undefined' && browser.contentScripts) {
-    return browser.contentScripts;
+function scriptingRegister(scripts) {
+  return new Promise((resolve, reject) => {
+    chrome.scripting.registerContentScripts(scripts, () => {
+      if (chrome.runtime.lastError) {
+        reject(chrome.runtime.lastError);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+function scriptingUnregister(ids) {
+  return new Promise((resolve) => {
+    chrome.scripting.unregisterContentScripts({ ids: ids }, () => {
+      void chrome.runtime.lastError;
+      resolve();
+    });
+  });
+}
+
+function scriptIdsForDomain(domain) {
+  const safeDomain = domain.replace(/[^a-zA-Z0-9._-]/g, '_');
+  return {
+    bridge: 'vbp-' + safeDomain + '-bridge',
+    page: 'vbp-' + safeDomain + '-page'
+  };
+}
+
+async function executeContentScript(tabId) {
+  try {
+    await scriptingExecute({
+      target: { tabId: tabId, allFrames: true },
+      files: ['domains.js', BRIDGE_SCRIPT_FILE]
+    });
+    await scriptingExecute({
+      target: { tabId: tabId, allFrames: true },
+      files: [PAGE_SCRIPT_FILE],
+      world: 'MAIN'
+    });
+  } catch (error) {
+    // Ignore tabs that cannot be scripted, such as discarded or restricted pages.
   }
-  if (chrome.contentScripts) {
-    return chrome.contentScripts;
-  }
-  return null;
 }
 
 async function getCustomSites() {
@@ -64,15 +107,14 @@ async function getCustomDomains() {
 }
 
 async function unregisterAll() {
-  const handles = Array.from(registeredScripts.values());
+  const ids = [];
+  registeredScripts.forEach((scriptIds) => {
+    ids.push(scriptIds.bridge, scriptIds.page);
+  });
   registeredScripts.clear();
 
-  for (const handle of handles) {
-    try {
-      await handle.unregister();
-    } catch (error) {
-      // Ignore stale registration handles after reloads.
-    }
+  if (ids.length) {
+    await scriptingUnregister(ids);
   }
 }
 
@@ -83,23 +125,31 @@ async function registerDomain(domain) {
     return false;
   }
 
-  const contentScripts = getContentScriptsApi();
-  if (!contentScripts) {
-    fallbackInjectionEnabled = true;
-    return true;
-  }
-
+  const scriptIds = scriptIdsForDomain(domain);
   try {
-    const handle = await contentScripts.register({
-      matches: origins,
-      js: [{ file: '/domains.js' }, { file: '/' + CONTENT_SCRIPT_FILE }],
-      allFrames: true,
-      runAt: 'document_start'
-    });
-    registeredScripts.set(domain, handle);
+    await scriptingUnregister([scriptIds.bridge, scriptIds.page]);
+    await scriptingRegister([
+      {
+        id: scriptIds.bridge,
+        matches: origins,
+        js: ['domains.js', BRIDGE_SCRIPT_FILE],
+        allFrames: true,
+        runAt: 'document_start'
+      },
+      {
+        id: scriptIds.page,
+        matches: origins,
+        js: [PAGE_SCRIPT_FILE],
+        world: 'MAIN',
+        allFrames: true,
+        runAt: 'document_start'
+      }
+    ]);
+    registeredScripts.set(domain, scriptIds);
     return true;
   } catch (error) {
-    return false;
+    fallbackInjectionEnabled = true;
+    return true;
   }
 }
 
@@ -152,6 +202,24 @@ async function syncCustomDomainScriptsNow(injectDomains) {
     return grantedDomains.indexOf(domain) !== -1;
   });
   await injectIntoOpenTabs(domainsToInject);
+}
+
+function refreshServiceWorkerKeepAlive() {
+  const hasActiveTimers = Array.from(timerPorts).some((portState) => {
+    return portState.handles.size > 0;
+  });
+
+  if (hasActiveTimers && !keepAliveTimer) {
+    keepAliveTimer = setInterval(() => {
+      chrome.runtime.getPlatformInfo(() => {});
+    }, 20000);
+    return;
+  }
+
+  if (!hasActiveTimers && keepAliveTimer) {
+    clearInterval(keepAliveTimer);
+    keepAliveTimer = 0;
+  }
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -227,10 +295,11 @@ chrome.runtime.onConnect.addListener((port) => {
     return;
   }
 
-  const handles = new Map();
+  const portState = { handles: new Map() };
+  timerPorts.add(portState);
 
   function clearHandle(id) {
-    const timer = handles.get(id);
+    const timer = portState.handles.get(id);
     if (!timer) {
       return;
     }
@@ -239,7 +308,8 @@ chrome.runtime.onConnect.addListener((port) => {
     } else {
       clearTimeout(timer.handle);
     }
-    handles.delete(id);
+    portState.handles.delete(id);
+    refreshServiceWorkerKeepAlive();
   }
 
   port.onMessage.addListener((message) => {
@@ -261,27 +331,33 @@ chrome.runtime.onConnect.addListener((port) => {
     const interval = message.type === 'interval';
     const fire = () => {
       if (!interval) {
-        handles.delete(message.id);
+        portState.handles.delete(message.id);
+        refreshServiceWorkerKeepAlive();
       }
       try {
         port.postMessage({ id: message.id });
       } catch (error) {
+        consumeLastError();
         clearHandle(message.id);
       }
     };
     const handle = interval ? setInterval(fire, delay) : setTimeout(fire, delay);
-    handles.set(message.id, { handle: handle, interval: interval });
+    portState.handles.set(message.id, { handle: handle, interval: interval });
+    refreshServiceWorkerKeepAlive();
   });
 
   port.onDisconnect.addListener(() => {
-    handles.forEach((timer) => {
+    consumeLastError();
+    portState.handles.forEach((timer) => {
       if (timer.interval) {
         clearInterval(timer.handle);
       } else {
         clearTimeout(timer.handle);
       }
     });
-    handles.clear();
+    portState.handles.clear();
+    timerPorts.delete(portState);
+    refreshServiceWorkerKeepAlive();
   });
 });
 

@@ -1,14 +1,13 @@
-FILES := manifest.json \
-         video-bg-play-content.js \
-         background.js \
-         domains.js \
-         options.html \
-         options.js \
-         options.css \
-         $(wildcard _locales/*/messages.json) \
-         icon.svg \
-         README.md
+.PHONY: all chrome firefox watch
 
-video-bg-play.zip: $(FILES) Makefile
-	rm -f video-bg-play.xpi
-	zip video-bg-play.xpi $(FILES)
+all:
+	python3 build.py
+
+chrome:
+	python3 build.py --browsers chrome
+
+firefox:
+	python3 build.py --browsers firefox
+
+watch:
+	python3 build.py --watch
