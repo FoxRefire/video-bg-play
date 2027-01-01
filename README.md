@@ -18,6 +18,8 @@ The add-on injects a content script to replace the properties exposed, and stops
 
 The add-on blocks `visibilitychange` event, and set `document.hidden` to be always `false` and `document.visibilityState` to be forever `visible`.
 
+Hiding those properties does not stop the browser from pausing `requestAnimationFrame()` or throttling `setTimeout()` / `setInterval()` in a background tab. While the tab is actually in the background, the add-on runs those timers in the extension background page so page countdowns and animation loops can continue even when the site blocks Web Workers. This applies on every site where the content script is injected.
+
 ### Fullscreen API
 
 The add-on doesn't generally override the Fullscreen API because at the moment this is not required and the original implementation caused some broken UI after existing fullscreen.

@@ -94,7 +94,7 @@ async function registerDomain(domain) {
       matches: origins,
       js: [{ file: '/domains.js' }, { file: '/' + CONTENT_SCRIPT_FILE }],
       allFrames: true,
-      runAt: 'document_idle'
+      runAt: 'document_start'
     });
     registeredScripts.set(domain, handle);
     return true;
@@ -219,6 +219,69 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
         executeContentScript(tabId);
       }
     });
+  });
+});
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (!port || port.name !== 'video-bg-play-timers') {
+    return;
+  }
+
+  const handles = new Map();
+
+  function clearHandle(id) {
+    const timer = handles.get(id);
+    if (!timer) {
+      return;
+    }
+    if (timer.interval) {
+      clearInterval(timer.handle);
+    } else {
+      clearTimeout(timer.handle);
+    }
+    handles.delete(id);
+  }
+
+  port.onMessage.addListener((message) => {
+    if (!message || typeof message.id !== 'number') {
+      return;
+    }
+
+    if (message.type === 'clear') {
+      clearHandle(message.id);
+      return;
+    }
+
+    if (message.type !== 'set' && message.type !== 'interval') {
+      return;
+    }
+
+    clearHandle(message.id);
+    const delay = Math.max(0, Number(message.delay) || 0);
+    const interval = message.type === 'interval';
+    const fire = () => {
+      if (!interval) {
+        handles.delete(message.id);
+      }
+      try {
+        port.postMessage({ id: message.id });
+      } catch (error) {
+        clearHandle(message.id);
+      }
+    };
+    const handle = interval ? setInterval(fire, delay) : setTimeout(fire, delay);
+    handles.set(message.id, { handle: handle, interval: interval });
+  });
+
+  port.onDisconnect.addListener(() => {
+    handles.forEach((timer) => {
+      if (timer.interval) {
+        clearInterval(timer.handle);
+      } else {
+        clearTimeout(timer.handle);
+      }
+    });
+    handles.clear();
   });
 });
 
