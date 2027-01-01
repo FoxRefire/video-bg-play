@@ -5,6 +5,7 @@ const input = document.getElementById('domain-input');
 const statusEl = document.getElementById('status');
 const builtinList = document.getElementById('builtin-sites');
 const customList = document.getElementById('custom-sites');
+const timerFixToggle = document.getElementById('timer-fix-toggle');
 
 let customSites = [];
 let renderGeneration = 0;
@@ -60,6 +61,16 @@ function permissionsRemove(origins) {
 
 function customDomainNames(sites) {
   return sites.map((site) => site.domain);
+}
+
+async function loadTimerFixEnabled() {
+  const result = await storageGet({ timerFixEnabled: true });
+  timerFixToggle.checked = result.timerFixEnabled !== false;
+  return timerFixToggle.checked;
+}
+
+async function saveTimerFixEnabled(enabled) {
+  await storageSet({ timerFixEnabled: Boolean(enabled) });
 }
 
 async function loadCustomSites() {
@@ -292,8 +303,20 @@ form.addEventListener('submit', (event) => {
   addDomain(input.value);
 });
 
+timerFixToggle.addEventListener('change', () => {
+  saveTimerFixEnabled(timerFixToggle.checked);
+});
+
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName !== 'local' || (!changes.customSites && !changes.customDomains)) {
+  if (areaName !== 'local') {
+    return;
+  }
+
+  if (changes.timerFixEnabled) {
+    timerFixToggle.checked = changes.timerFixEnabled.newValue !== false;
+  }
+
+  if (!changes.customSites && !changes.customDomains) {
     return;
   }
 
@@ -321,6 +344,7 @@ chrome.permissions.onRemoved.addListener(() => {
 applyI18n();
 renderBuiltinSites();
 form.querySelector('button').disabled = true;
+loadTimerFixEnabled();
 renderCustomSites().then(() => {
   form.querySelector('button').disabled = false;
 });

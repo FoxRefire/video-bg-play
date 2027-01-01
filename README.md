@@ -20,7 +20,7 @@ The page script runs in the page's main world so it can patch timers and visibil
 
 The add-on blocks `visibilitychange` event, and set `document.hidden` to be always `false` and `document.visibilityState` to be forever `visible`.
 
-Hiding those properties does not stop the browser from pausing `requestAnimationFrame()` or throttling `setTimeout()` / `setInterval()` in a background tab. While the tab is actually in the background, the add-on runs those timers in the extension background page so page countdowns and animation loops can continue even when the site blocks Web Workers. This applies on every site where the content script is injected.
+Hiding those properties does not stop the browser from pausing `requestAnimationFrame()` or throttling `setTimeout()` / `setInterval()` in a background tab. While the tab is actually in the background, the add-on runs those timers in the extension background page so page countdowns and animation loops can continue even when the site blocks Web Workers. This applies on every site where the content script is injected. The settings page can turn this background timer workaround on or off for every site.
 
 ### Fullscreen API
 
@@ -44,3 +44,5 @@ For each added domain, the settings page can also enable the site-specific worka
 
 * Keep playback running when idle by periodically sending a key event
 * Block `fullscreenchange` events so playback does not stop after leaving fullscreen
+
+The settings page can also turn the background timer workaround on or off for every site.

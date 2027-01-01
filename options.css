@@ -151,6 +151,10 @@ button.secondary {
   margin-top: 0.3rem;
 }
 
+section > .site-option {
+  margin: 0.75rem 0 0.5rem;
+}
+
 .site-list li:first-child {
   border-top: 0;
 }

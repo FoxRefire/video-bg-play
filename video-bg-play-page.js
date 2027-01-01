@@ -29,6 +29,8 @@
     let rescheduleBackgroundWork = function() {};
     let hiddenSince = 0;
     let recoverTimer = 0;
+    let timerFixEnabled = true;
+    let migrateTimerMode = function() {};
     const pendingBridgeMessages = [];
 
     installBackgroundTimerShim();
@@ -111,6 +113,7 @@
 
       if (event.data.type === 'options') {
         applyCustomSiteOptions(event.data.site || null);
+        applyTimerFixEnabled(event.data.timerFixEnabled);
         return;
       }
 
@@ -207,6 +210,19 @@
         return false;
       }
       return false;
+    }
+
+    function shouldUseBackgroundTimers() {
+      return timerFixEnabled && isActuallyHidden();
+    }
+
+    function applyTimerFixEnabled(enabled) {
+      const nextEnabled = enabled !== false;
+      if (timerFixEnabled === nextEnabled) {
+        return;
+      }
+      timerFixEnabled = nextEnabled;
+      migrateTimerMode();
     }
 
     function isYouTubeWatchPage() {
@@ -442,7 +458,7 @@
         }
 
         timer.started = Date.now();
-        if (isActuallyHidden() && scheduleBackgroundTimer(id, timer.delay, timer.interval)) {
+        if (shouldUseBackgroundTimers() && scheduleBackgroundTimer(id, timer.delay, timer.interval)) {
           timer.kind = timer.interval ? 'worker-interval' : 'worker-timeout';
           timer.nativeId = 0;
           return;
@@ -554,7 +570,7 @@
           return;
         }
         rafFlushScheduled = true;
-        if (isActuallyHidden() && scheduleBackgroundTimer(RAF_FLUSH_ID, 16, false)) {
+        if (shouldUseBackgroundTimers() && scheduleBackgroundTimer(RAF_FLUSH_ID, 16, false)) {
           rafFlushKind = 'worker-raf';
           return;
         }
@@ -592,7 +608,7 @@
           }
           return;
         }
-        const hidden = isActuallyHidden();
+        const hidden = shouldUseBackgroundTimers();
         const usingWorker = rafFlushKind === 'worker-raf';
         if (hidden === usingWorker) {
           return;
@@ -603,7 +619,7 @@
 
       function migrateTimers() {
         timers.forEach(function(timer, id) {
-          const hidden = isActuallyHidden();
+          const hidden = shouldUseBackgroundTimers();
           const usingWorker = timer.kind === 'worker-timeout' || timer.kind === 'worker-interval';
           if (hidden === usingWorker) {
             return;
@@ -627,9 +643,13 @@
         });
       }
 
-      window.addEventListener('visibilitychange', function() {
+      migrateTimerMode = function() {
         migrateAnimationFrames();
         migrateTimers();
+      };
+
+      window.addEventListener('visibilitychange', function() {
+        migrateTimerMode();
         if (isActuallyHidden()) {
           if (!hiddenSince) {
             hiddenSince = Date.now();

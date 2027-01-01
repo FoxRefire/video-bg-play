@@ -9,6 +9,7 @@
 
   let timerPort = null;
   let lastOptionsSite = null;
+  let lastTimerFixEnabled = true;
 
   function consumeLastError() {
     if (chrome.runtime) {
@@ -72,24 +73,33 @@
     }
   }
 
-  function publishOptions(site) {
+  function publishOptions(site, timerFixEnabled) {
     lastOptionsSite = site || null;
+    lastTimerFixEnabled = timerFixEnabled !== false;
     postToPage({
       type: 'options',
-      site: lastOptionsSite
+      site: lastOptionsSite,
+      timerFixEnabled: lastTimerFixEnabled
     });
   }
 
   function loadCustomSiteOptions() {
     if (!chrome.storage || !chrome.storage.local) {
-      publishOptions(null);
+      publishOptions(null, true);
       return;
     }
 
-    chrome.storage.local.get({ customSites: null, customDomains: [] }, (result) => {
+    chrome.storage.local.get({
+      customSites: null,
+      customDomains: [],
+      timerFixEnabled: true
+    }, (result) => {
       consumeLastError();
       const sites = readCustomSites(result);
-      publishOptions(findCustomSite(sites, window.location.hostname));
+      publishOptions(
+        findCustomSite(sites, window.location.hostname),
+        result.timerFixEnabled !== false
+      );
     });
   }
 
@@ -107,7 +117,11 @@
 
     if (event.data.type === 'hello') {
       postToPage({ type: 'ready' });
-      postToPage({ type: 'options', site: lastOptionsSite });
+      postToPage({
+        type: 'options',
+        site: lastOptionsSite,
+        timerFixEnabled: lastTimerFixEnabled
+      });
       return;
     }
 
@@ -123,7 +137,8 @@
 
   if (chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName === 'local' && (changes.customSites || changes.customDomains)) {
+      if (areaName === 'local' &&
+          (changes.customSites || changes.customDomains || changes.timerFixEnabled)) {
         loadCustomSiteOptions();
       }
     });

@@ -19,6 +19,21 @@
     "description": "Introduction text on the settings page."
   },
 
+  "playbackTitle": {
+    "message": "Playback",
+    "description": "Heading for playback-related settings."
+  },
+
+  "timerFixOption": {
+    "message": "Keep timers running in background tabs",
+    "description": "Checkbox that enables the background timer workaround."
+  },
+
+  "timerFixDescription": {
+    "message": "Keep page timers and animation frames running while a tab is in the background.",
+    "description": "Description for the background timer workaround toggle."
+  },
+
   "builtinSitesTitle": {
     "message": "Built-in sites",
     "description": "Heading for the list of sites enabled by default."

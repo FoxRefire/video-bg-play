@@ -19,6 +19,21 @@
     "description": "Introduction text on the settings page."
   },
 
+  "playbackTitle": {
+    "message": "再生",
+    "description": "Heading for playback-related settings."
+  },
+
+  "timerFixOption": {
+    "message": "バックグラウンドでもタイマーを止めない",
+    "description": "Checkbox that enables the background timer workaround."
+  },
+
+  "timerFixDescription": {
+    "message": "タブが裏に回っても、ページのタイマーやアニメーション更新が止まらないようにします。",
+    "description": "Description for the background timer workaround toggle."
+  },
+
   "builtinSitesTitle": {
     "message": "標準対応サイト",
     "description": "Heading for the list of sites enabled by default."
