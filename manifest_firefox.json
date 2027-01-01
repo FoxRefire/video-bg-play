@@ -31,6 +31,12 @@
   "background": {
     "scripts": ["domains.js", "background.js"]
   },
+  "action": {
+    "default_title": "__MSG_extensionName__",
+    "default_icon": {
+      "128": "icon128.png"
+    }
+  },
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true,

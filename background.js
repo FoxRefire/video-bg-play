@@ -222,6 +222,16 @@ function refreshServiceWorkerKeepAlive() {
   }
 }
 
+function openSettingsPage() {
+  chrome.runtime.openOptionsPage(() => {
+    consumeLastError();
+  });
+}
+
+if (chrome.action && chrome.action.onClicked) {
+  chrome.action.onClicked.addListener(openSettingsPage);
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   getCustomDomains().then((domains) => {
     syncCustomDomainScripts(domains);
