@@ -1,0 +1,111 @@
+{
+  "extensionName": {
+    "message": "Video Background Play Fix",
+    "description": "Name of the extension."
+  },
+
+  "extensionDescription": {
+    "message": "ページ側が止めたくても、動画をバックグラウンドで再生します。",
+    "description": "Description of the extension."
+  },
+
+  "optionsTitle": {
+    "message": "設定",
+    "description": "Title of the settings page."
+  },
+
+  "optionsIntro": {
+    "message": "バックグラウンド再生を維持したいサイトを追加できます。",
+    "description": "Introduction text on the settings page."
+  },
+
+  "builtinSitesTitle": {
+    "message": "標準対応サイト",
+    "description": "Heading for the list of sites enabled by default."
+  },
+
+  "builtinSitesDescription": {
+    "message": "これらのサイトでは常に有効です。",
+    "description": "Description for the list of sites enabled by default."
+  },
+
+  "customSitesTitle": {
+    "message": "追加したサイト",
+    "description": "Heading for the list of user-added sites."
+  },
+
+  "customSitesDescription": {
+    "message": "任意のドメインを追加できます。追加時に、そのサイトで実行するための権限を求めます。追加後に、YouTube や Vimeo 向けの対策をそのサイトへ適用できます。",
+    "description": "Description for adding custom sites."
+  },
+
+  "keepAliveOption": {
+    "message": "無操作でも再生を続ける（YouTube と同様）",
+    "description": "Checkbox that enables simulated user activity on a custom site."
+  },
+
+  "blockFullscreenOption": {
+    "message": "フルスクリーン終了後に再生が止まるのを防ぐ（Vimeo と同様）",
+    "description": "Checkbox that blocks fullscreenchange events on a custom site."
+  },
+
+  "domainLabel": {
+    "message": "ドメイン",
+    "description": "Label for the custom domain input."
+  },
+
+  "domainPlaceholder": {
+    "message": "example.com",
+    "description": "Placeholder for the custom domain input."
+  },
+
+  "addDomain": {
+    "message": "追加",
+    "description": "Button that adds a custom domain."
+  },
+
+  "removeDomain": {
+    "message": "削除",
+    "description": "Button that removes a custom domain."
+  },
+
+  "grantPermission": {
+    "message": "権限を許可",
+    "description": "Button that requests host permission for a saved domain."
+  },
+
+  "invalidDomain": {
+    "message": "有効なドメイン名を入力してください。",
+    "description": "Error shown when the entered domain is invalid."
+  },
+
+  "duplicateDomain": {
+    "message": "このドメインはすでに追加されています。",
+    "description": "Error shown when the entered domain is already added."
+  },
+
+  "builtinDomain": {
+    "message": "このドメインは標準で有効です。",
+    "description": "Error shown when the entered domain is already built in."
+  },
+
+  "permissionDenied": {
+    "message": "このドメインの権限が許可されませんでした。",
+    "description": "Error shown when the user denies the host permission request."
+  },
+
+  "permissionGranted": {
+    "message": "権限を許可しました。再生が止まる場合は、このサイトの開いているタブを再読み込みしてください。",
+    "description": "Success message after a host permission is granted."
+  },
+
+  "permissionMissing": {
+    "message": "権限が必要です",
+    "description": "Status shown when a saved domain does not currently have host permission."
+  },
+
+  "noCustomSites": {
+    "message": "追加したサイトはまだありません。",
+    "description": "Empty state for the custom sites list."
+  }
+}

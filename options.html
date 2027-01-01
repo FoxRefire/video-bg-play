@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <h1 data-i18n="optionsTitle">Settings</h1>
+      <p class="intro" data-i18n="optionsIntro">
+        Add sites where background playback should keep running.
+      </p>
+
+      <section>
+        <h2 data-i18n="builtinSitesTitle">Built-in sites</h2>
+        <p data-i18n="builtinSitesDescription">These sites are always enabled.</p>
+        <ul id="builtin-sites" class="site-list"></ul>
+      </section>
+
+      <section>
+        <h2 data-i18n="customSitesTitle">Custom sites</h2>
+        <p data-i18n="customSitesDescription">
+          Add any domain. The extension will ask for permission to run on that site.
+          You can then enable the YouTube and Vimeo workarounds for that site.
+        </p>
+
+        <form id="add-domain-form">
+          <label for="domain-input" data-i18n="domainLabel">Domain</label>
+          <div class="add-row">
+            <input id="domain-input" name="domain" type="text" autocomplete="off"
+                   spellcheck="false" data-i18n-placeholder="domainPlaceholder"
+                   placeholder="example.com">
+            <button type="submit" data-i18n="addDomain">Add</button>
+          </div>
+        </form>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <ul id="custom-sites" class="site-list"></ul>
+      </section>
+    </main>
+    <script src="domains.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

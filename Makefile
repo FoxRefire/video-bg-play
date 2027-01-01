@@ -1,5 +1,10 @@
 FILES := manifest.json \
          video-bg-play-content.js \
+         background.js \
+         domains.js \
+         options.html \
+         options.js \
+         options.css \
          $(wildcard _locales/*/messages.json) \
          icon.svg \
          README.md

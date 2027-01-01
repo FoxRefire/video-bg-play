@@ -7,5 +7,105 @@
   "extensionDescription": {
     "message": "Play back videos in background even if a page doesn't want you to.",
     "description": "Description of the extension."
+  },
+
+  "optionsTitle": {
+    "message": "Settings",
+    "description": "Title of the settings page."
+  },
+
+  "optionsIntro": {
+    "message": "Add sites where background playback should keep running.",
+    "description": "Introduction text on the settings page."
+  },
+
+  "builtinSitesTitle": {
+    "message": "Built-in sites",
+    "description": "Heading for the list of sites enabled by default."
+  },
+
+  "builtinSitesDescription": {
+    "message": "These sites are always enabled.",
+    "description": "Description for the list of sites enabled by default."
+  },
+
+  "customSitesTitle": {
+    "message": "Custom sites",
+    "description": "Heading for the list of user-added sites."
+  },
+
+  "customSitesDescription": {
+    "message": "Add any domain. The extension will ask for permission to run on that site. You can then enable the YouTube and Vimeo workarounds for that site.",
+    "description": "Description for adding custom sites."
+  },
+
+  "keepAliveOption": {
+    "message": "Keep playback running when idle (same as YouTube)",
+    "description": "Checkbox that enables simulated user activity on a custom site."
+  },
+
+  "blockFullscreenOption": {
+    "message": "Prevent playback from stopping after fullscreen (same as Vimeo)",
+    "description": "Checkbox that blocks fullscreenchange events on a custom site."
+  },
+
+  "domainLabel": {
+    "message": "Domain",
+    "description": "Label for the custom domain input."
+  },
+
+  "domainPlaceholder": {
+    "message": "example.com",
+    "description": "Placeholder for the custom domain input."
+  },
+
+  "addDomain": {
+    "message": "Add",
+    "description": "Button that adds a custom domain."
+  },
+
+  "removeDomain": {
+    "message": "Remove",
+    "description": "Button that removes a custom domain."
+  },
+
+  "grantPermission": {
+    "message": "Grant permission",
+    "description": "Button that requests host permission for a saved domain."
+  },
+
+  "invalidDomain": {
+    "message": "Enter a valid domain name.",
+    "description": "Error shown when the entered domain is invalid."
+  },
+
+  "duplicateDomain": {
+    "message": "This domain is already in the list.",
+    "description": "Error shown when the entered domain is already added."
+  },
+
+  "builtinDomain": {
+    "message": "This domain is already enabled by default.",
+    "description": "Error shown when the entered domain is already built in."
+  },
+
+  "permissionDenied": {
+    "message": "Permission was not granted for this domain.",
+    "description": "Error shown when the user denies the host permission request."
+  },
+
+  "permissionGranted": {
+    "message": "Permission granted. Reload open tabs on this site if playback still stops.",
+    "description": "Success message after a host permission is granted."
+  },
+
+  "permissionMissing": {
+    "message": "Permission needed",
+    "description": "Status shown when a saved domain does not currently have host permission."
+  },
+
+  "noCustomSites": {
+    "message": "No custom sites added yet.",
+    "description": "Empty state for the custom sites list."
   }
 }

@@ -17,12 +17,31 @@
     }
   },
 
+  "permissions": [
+    "storage"
+  ],
+
+  "optional_permissions": [
+    "*://*/*"
+  ],
+
+  "background": {
+    "scripts": ["domains.js", "background.js"],
+    "persistent": true
+  },
+
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true,
+    "browser_style": false
+  },
+
   "content_scripts": [
     {
       "matches": ["*://*.youtube.com/*",
                   "*://*.youtube-nocookie.com/*",
                   "*://*.vimeo.com/*"],
-      "js": ["video-bg-play-content.js"],
+      "js": ["domains.js", "video-bg-play-content.js"],
       "all_frames": true
     }
   ]

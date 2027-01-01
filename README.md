@@ -29,7 +29,14 @@ Some pages stop playback if they don't detect any user activity for a certain am
 
 ## Sites
 
-As a demonstration, the content script currently injects itself to the following sites:
+The content script is always injected on the following sites:
 
 * youtube.com and youtube-nocookie.com
 * vimeo.com
+
+Additional domains can be added from the add-on settings page. When a domain is added, the extension requests host permission with `chrome.permissions.request()` and then injects the content script on that domain and its subdomains.
+
+For each added domain, the settings page can also enable the site-specific workarounds used on YouTube and Vimeo:
+
+* Keep playback running when idle by periodically sending a key event
+* Block `fullscreenchange` events so playback does not stop after leaving fullscreen
